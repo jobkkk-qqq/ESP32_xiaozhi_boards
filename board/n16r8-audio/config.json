@@ -1,0 +1,9 @@
+{
+    "type": "n16r8-audio",
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "n16r8-audio"
+        }
+    ]
+}
