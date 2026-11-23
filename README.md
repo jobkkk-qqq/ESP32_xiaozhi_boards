@@ -25,17 +25,17 @@
 
 逐根对照见 **[docs-wiring-pinout.md](docs-wiring-pinout.md)**（9 根连线、模块脚名别名、通电前自查、按现象定位）。下面是速查：
 
-| ESP32-S3 | 方向 | 模块 | 用途 |
+| 信号 | config.h 定义 | GPIO | 模块脚 |
 |---|---|---|---|
-| GPIO16 / GPIO15 | ↔ | SDA / SCL | ES8311 控制总线（I2C0） |
-| GPIO4 | → | MCLK | I2S 主时钟 |
-| GPIO5 | → | SCLK / BCLK | I2S 位时钟 |
-| GPIO7 | → | LRCK / WS | I2S 帧时钟 |
-| GPIO6 | → | DIN | 放音数据：ESP32 → 模块 |
-| GPIO8 | ← | DOUT | 录音数据：模块 → ESP32 |
-| 3V3 / GND | → | VCC / GND | 供电与共地（**不要接 5V 脚**） |
-| — | — | SPK± | 喇叭 |
-| — | — | PA/EN | 不接，NS4150B 常开（`PA_PIN = GPIO_NUM_NC`） |
+| SDA | `AUDIO_CODEC_I2C_SDA_PIN` | GPIO16 | SDA |
+| SCL | `AUDIO_CODEC_I2C_SCL_PIN` | GPIO15 | SCL |
+| MCLK | `AUDIO_I2S_GPIO_MCLK` | GPIO4 | MCLK |
+| BCLK | `AUDIO_I2S_GPIO_BCLK` | GPIO5 | SCLK/BCLK |
+| WS | `AUDIO_I2S_GPIO_WS` | GPIO7 | LRCK/WS |
+| DOUT | `AUDIO_I2S_GPIO_DOUT` | GPIO6 | DIN |
+| DIN | `AUDIO_I2S_GPIO_DIN` | GPIO8 | DOUT |
+| 3V3 | —（电源） | 3V3 | VCC |
+| GND | —（地） | GND | GND |
 
 **DOUT/DIN 方向陷阱**：两者按各自芯片视角命名，方向相反。ESP32 的 DOUT 接模块的 DIN，模块的 DOUT 接 ESP32 的 DIN。照「DIN 接 DIN」连，结果是能唤醒但没声音。
 
