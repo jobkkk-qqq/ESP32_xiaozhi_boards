@@ -17,7 +17,13 @@
 
 **供电坑**：开发板上丝印 5V 的那一脚实测只有 **0.09–0.2 V**，是死脚。模块 VCC 必须接 **3V3**。接错会表现为「上电但模块完全不工作」，很容易误判成模块坏。
 
+![面包板实物](images/breadboard-01.jpg)
+
+> 面包板实拍（830 孔板，红色 ESP32-S3 开发板 + 中间 ES8311 音频模块 + 左上角喇叭）。图中数得到 4 根红线 + 3 根青绿线，另有喇叭经鳄鱼夹转接；**接线以固件定义为准**，详见 [接线对照表](docs-wiring-pinout.md)。
+
 ## 接线
+
+逐根对照见 **[docs-wiring-pinout.md](docs-wiring-pinout.md)**（9 根连线、模块脚名别名、通电前自查、按现象定位）。下面是速查：
 
 | ESP32-S3 | 方向 | 模块 | 用途 |
 |---|---|---|---|
@@ -74,13 +80,14 @@ idf.py set-target esp32s3 && idf.py build
 
 | 路径 | 内容 |
 |---|---|
+| [`docs-wiring-pinout.md`](docs-wiring-pinout.md) | **接线对照表**：逐根 9 条连线、DOUT/DIN 交叉陷阱、模块脚名别名、自查清单 |
 | [`docs-xiaozhi-es8311-build.md`](docs-xiaozhi-es8311-build.md) | **主文档**：硬件、接线、板型原理、参数总表、分区表、编译烧录、12 个坑 |
 | `firmware/` | 五个烧录产物 + `flash_args` + `README.md`（含 sha256）+ `VERIFY.md`（与编译机原件比对） |
 | `board/n16r8-audio/` | 板型三件套：`config.h`、`config.json`、`n16r8_audio_board.cc` |
 | `board/sdkconfig.board` | 板型编译配置 |
 | `board/patches/` | 注册板型的 7 行补丁（已验证可干净应用到基线 `4de00ae`，结果与编译机工作区 sha256 一致） |
 | `assets/` | 提示音源文件 21 个（16 中文 + 5 通用音效），编译时由 `EMBED_FILES` 嵌入 `xiaozhi.bin` |
-| `images/` | 面包板照片（待补） |
+| `images/` | 面包板实拍照片 |
 
 ## 三个必动开关
 

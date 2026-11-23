@@ -17,7 +17,9 @@
 
 ## 二、接线
 
-以 `board/n16r8-audio/config.h` 的实际定义为准：
+逐根的完整对照表在 **[docs-wiring-pinout.md](docs-wiring-pinout.md)**（含模块脚名别名、DOUT/DIN 交叉陷阱、通电前自查清单、按现象定位）。下面是汇总，权威依据仍是 `board/n16r8-audio/config.h`。
+
+![面包板实物](images/breadboard-01.jpg)
 
 | ESP32-S3 引脚 | 方向 | 音频模块引脚 | 用途 |
 |---|---|---|---|
@@ -40,8 +42,9 @@
 
 ### 面包板照片
 
-<!-- 照片见 images/，待补：整体、模块丝印特写、ESP32 引脚端特写 -->
-<!-- ![面包板全貌](images/breadboard-01.jpg) -->
+![面包板实物](images/breadboard-01.jpg)
+
+照片只能看整体布局：面包板上跳线交叉处互相遮挡，靠照片反推「哪根线插哪个脚」不可靠。接线以固件定义、逐根对照表为准。
 
 ## 三、自建板型
 
