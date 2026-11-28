@@ -1,8 +1,4 @@
 # ESP32-S3-N16R8 + LMD2718/NS4168 音频模块（无屏无摄像头）专用配置
-#
-# 注意：这是配置记录（documentation），编译链不会自动引用本文件——
-# 下列各项已实际写入编译机的 sdkconfig 并在实机验证生效（见 firmware/VERIFY.md）。
-# 在新机器重建编译环境时，照此单逐项核对 menuconfig / sdkconfig。
 CONFIG_BOARD_TYPE_LMD2718_NS4168=y
 
 # assets 必须启用：唤醒词模型(srmodels.bin)在 assets 分区里，关掉就没有唤醒词
