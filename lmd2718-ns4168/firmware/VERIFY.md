@@ -12,7 +12,7 @@
 | `bootloader.bin` | 15,536 | `4612e67eb6540aef038181288838453bad40c7992c7daed549a61b1d1f54d98f` |
 | `partition-table.bin` | 3,072 | `4811619cacae08ef2e0e71b7220c6033a346ca5da7ca179082408c963ef530b5` |
 | `ota_data_initial.bin` | 8,192 | `7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f` |
-| `xiaozhi.bin` | 2,113,664 | `d0564ad1502527ab4a1e6ea3f56b1c64dbbe0b7ee75616e74a997b9d6b45e1ab` |
+| `xiaozhi.bin` | 2,111,872 | `d0564ad1502527ab4a1e6ea3f56b1c64dbbe0b7ee75616e74a997b9d6b45e1ab` |
 | `generated_assets.bin` | 395,910 | `835282913e7be21e1d5cd5dc391d1d8432b9618cf0fe24fb8ea91d08d767fd31` |
 
 ## 烧录链验证
