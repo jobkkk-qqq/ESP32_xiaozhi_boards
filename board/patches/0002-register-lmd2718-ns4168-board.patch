@@ -1,0 +1,40 @@
+From: board bring-up for ESP32-S3 N16R8 + LMD2718/NS4168 audio module (no display, no camera)
+Subject: [PATCH] register lmd2718-ns4168 board type
+
+Adds a board type for a bare ESP32-S3-WROOM-1 N16R8 with the
+LMD2718+NS4168 audio module: mic = PDM MEMS (I2S0 PDM RX on CLK/DATA),
+speaker = NS4168 I2S amp (I2S1 std TX on BCLK/LRCK/DOUT).
+No LCD, no camera, single BOOT button.
+
+Two edits: one Kconfig entry, one CMake branch. Board sources live in
+main/boards/lmd2718-ns4168/ (config.h, config.json, lmd2718_ns4168_board.cc)
+and are not part of this patch.
+
+Baseline: xiaozhi-esp32 2.6.0, commit 4de00ae (2026-11-14)
+
+---
+diff --git a/main/Kconfig.projbuild b/main/Kconfig.projbuild
+--- a/main/Kconfig.projbuild
++++ b/main/Kconfig.projbuild
+@@ -394,6 +394,9 @@ choice BOARD_TYPE
+     config BOARD_TYPE_MAZA_AI_ESP32_S3
+         bool "Maza AI ESP32-S3"
+         depends on IDF_TARGET_ESP32S3
++    config BOARD_TYPE_LMD2718_NS4168
++        bool "ESP32-S3 N16R8 + LMD2718/NS4168 音频模块 (无屏)"
++        depends on IDF_TARGET_ESP32S3
+     config BOARD_TYPE_MAZA_AI_ESP32_S31
+         bool "Maza AI ESP32-S31"
+         depends on IDF_TARGET_ESP32S31
+diff --git a/main/CMakeLists.txt b/main/CMakeLists.txt
+--- a/main/CMakeLists.txt
++++ b/main/CMakeLists.txt
+@@ -231,6 +231,10 @@ elseif(CONFIG_BOARD_TYPE_MAZA_AI_ESP32_S3)
+     )
+     set(BUILTIN_TEXT_FONT font_noto_sans_basic_14_1)
+     set(BUILTIN_ICON_FONT font_material_symbols_14_1)
++elseif(CONFIG_BOARD_TYPE_LMD2718_NS4168)
++    set(BOARD_DIR "lmd2718-ns4168")
++    set(BUILTIN_TEXT_FONT font_noto_sans_basic_14_1)
++    set(BUILTIN_ICON_FONT font_material_symbols_14_1)
+ 

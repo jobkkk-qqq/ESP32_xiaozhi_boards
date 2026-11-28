@@ -1,0 +1,15 @@
+# ESP32-S3-N16R8 + LMD2718/NS4168 音频模块（无屏无摄像头）专用配置
+CONFIG_BOARD_TYPE_LMD2718_NS4168=y
+
+# assets 必须启用：唤醒词模型(srmodels.bin)在 assets 分区里，关掉就没有唤醒词
+CONFIG_FLASH_DEFAULT_ASSETS=y
+
+# 唤醒词：S3+PSRAM 方案用 AFE WakeNet，模型选中文「你好小智」
+CONFIG_USE_AFE_WAKE_WORD=y
+CONFIG_SR_WN_WN9S_NIHAOXIAOZHI=y
+
+# 与已实测可启动的烧录方式一致（dio 烧录此前验证通过）
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+
+# 日志级别
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y

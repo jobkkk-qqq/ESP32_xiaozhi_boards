@@ -1,0 +1,10 @@
+{
+    "type": "lmd2718-ns4168",
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "lmd2718-ns4168",
+            "sdkconfig_append": []
+        }
+    ]
+}

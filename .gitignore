@@ -1,3 +1,5 @@
 *.tmp
 *.swp
 .DS_Store
+# 上游参考克隆（本地查阅用，不入库）
+upstream-v260/

@@ -1,10 +1,38 @@
-# ESP32-S3 + ES8311 跑小智（xiaozhi-esp32 2.6.0）
+# ESP32-S3 跑小智（xiaozhi-esp32 2.6.0）：两块自建板型
 
-一块自己搭的**无屏、无摄像头**语音助手：ESP32-S3-WROOM-1 N16R8 + ES8311 音频模块（带 NS4150B 功放）+ 小喇叭，面包板杜邦线连接，跑开源项目 [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) 2.6.0，用自建板型 `n16r8-audio`。
+同一个 ESP32-S3-WROOM-1 **N16R8** 主控，两代自建音频方案，跑开源项目 [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) 2.6.0：
+
+| 方案 | 板型名 | 音频硬件 | 状态 |
+|---|---|---|---|
+| 一代：I2S 编解码 | `n16r8-audio` | ES8311 模块（板载 NS4150B 功放） | 实测可用（2026-11-22） |
+| 二代：PDM 麦 + I2S 功放 | `lmd2718-ns4168` | LMD2718 PDM 麦 + NS4168 功放（淘宝「小智DIY」双芯片模块） | **端到端验收通过（2026-11-28）** |
 
 这个仓库放的是**实测能唤醒、能对话的那一版**完整材料：固件产物、板型源码、注册补丁、提示音源文件，以及接线与调试记录。
 
 > 文中所有引脚、偏移、大小、哈希都来自实机与构建产物。未确认的地方会明说。
+
+## 最新成果：LMD2718+NS4168（2026-11-28）
+
+![成品装盒实拍](images/enclosure-01.jpg)
+
+> 成品装盒实拍：透明盒内 ESP32-S3 主板 + 顶部音频模块（LMD2718+NS4168，三根信号线）+ 圆形金属网罩小喇叭，USB 供电。**照片只作成品参考，不作为接线依据**——接线以固件定义为准，见 [docs-lmd2718-ns4168-audio.md](docs-lmd2718-ns4168-audio.md)。
+
+### 这套做成了什么
+
+- **驱动**：`NoAudioCodecSimplexPdm`——麦走 I2S0 PDM RX（CLK=GPIO4 / DATA=GPIO5），放音走 I2S1 标准 TX（SDA=6 / BCLK=7 / LRCLK=15），输入 16k / 输出 24k。PDM 麦与 I2S 麦驱动不通用，这是与一代方案的本质区别。
+- **接线只有 7 根**：逐根对照见 [docs-lmd2718-ns4168-audio.md](docs-lmd2718-ns4168-audio.md)。电源脚（丝印 VCC）按官方 wiki 接 **3V3**；卖家页「建议 5V 功率更大」依赖板载 LDO 之说，未实测，未采纳。
+- **自定义状态灯**：`CircularStrip` 子类覆写 `OnStateChanged`——说话=绿慢闪、聆听=粉慢闪、待机=熄灭、配网=蓝闪；亮度 8/255。这块板的三颗 LED（电源/数据/RGB）实测出厂脱节、全程不亮（55 秒 USB 大流量判别法），灯不亮不影响功能，换板即亮。
+- **验收路径**：烧录（双侧 sha256 比对）→ 配网（softAP → `192.168.4.1`）→ 唤醒「你好小智」→ 云端对话 → 放歌，全部通过。绑定过的芯片重连后服务器按 MAC 自动认回，无需再输验证码。
+
+### 官方功率数字（datasheet 级）
+
+| 件 | 关键数字 |
+|---|---|
+| ESP32-S3-WROOM-1 | Wi-Fi TX 峰值 **355 mA**（802.11b，100% 占空比）；RX 95–97 mA；modem-sleep@240MHz 33–48 mA；轻睡 240 µA、深睡 7 µA |
+| NS4168 | 输出 **2.5W**（5V/4Ω，THD 10%；3V3 供电按电压平方折算 ≈1.1W 上限）；静态 13 mA；效率 80%。官方封顶 2.5W，卖家「5W」是虚标 |
+| LMD2718 | 1.62–3.6 V，约 750 µA |
+
+整机（3V3 配置）：待机听唤醒约 0.17–0.21 W；放歌/对话峰值 5V USB 侧约 0.4–0.8 A。USB 2.0 口 500 mA 预算、两级无源 hub 都会紧，**长期供电别走无源 hub**。
 
 ## 硬件
 
@@ -80,14 +108,18 @@ idf.py set-target esp32s3 && idf.py build
 
 | 路径 | 内容 |
 |---|---|
-| [`docs-wiring-pinout.md`](docs-wiring-pinout.md) | **接线对照表**：逐根 9 条连线、DOUT/DIN 交叉陷阱、模块脚名别名、自查清单 |
-| [`docs-xiaozhi-es8311-build.md`](docs-xiaozhi-es8311-build.md) | **主文档**：硬件、接线、板型原理、参数总表、分区表、编译烧录、12 个坑 |
-| `firmware/` | 五个烧录产物 + `flash_args` + `README.md`（含 sha256）+ `VERIFY.md`（与编译机原件比对） |
-| `board/n16r8-audio/` | 板型三件套：`config.h`、`config.json`、`n16r8_audio_board.cc` |
-| `board/sdkconfig.board` | 板型编译配置 |
-| `board/patches/` | 注册板型的 7 行补丁（已验证可干净应用到基线 `4de00ae`，结果与编译机工作区 sha256 一致） |
+| [`docs-wiring-pinout.md`](docs-wiring-pinout.md) | **一代接线对照表**：逐根 9 条连线、DOUT/DIN 交叉陷阱、模块脚名别名、自查清单 |
+| [`docs-xiaozhi-es8311-build.md`](docs-xiaozhi-es8311-build.md) | **一代主文档**：硬件、接线、板型原理、参数总表、分区表、编译烧录、12 个坑 |
+| [`docs-lmd2718-ns4168-audio.md`](docs-lmd2718-ns4168-audio.md) | **二代主文档**：模块里是什么、7 根接线、电源 3V3、GPIO 冲突表、按现象定位 |
+| [`firmware/`](firmware/README.md) | 一代（ES8311）五个烧录产物 + `flash_args` + `README.md` + `VERIFY.md` |
+| [`firmware/lmd2718-ns4168/`](firmware/lmd2718-ns4168/README.md) | 二代固件五件套 + README（烧录命令与重配网说明）+ `VERIFY.md`（sha256 全表） |
+| `board/n16r8-audio/` | 一代板型三件套：`config.h`、`config.json`、`n16r8_audio_board.cc` |
+| `board/lmd2718-ns4168/` | 二代板型三件套（`.cc` 内含自定义状态灯子类） |
+| `board/sdkconfig.board` | 一代板型编译配置 |
+| `board/patches/` | 两个板型的注册补丁（0001 → n16r8-audio，0002 → lmd2718-ns4168） |
+| [`assets/lmd2718-ns4168-wiring.html`](assets/lmd2718-ns4168-wiring.html) | 二代接线图（浏览器打开，连线方向 + 陷阱标注） |
 | `assets/` | 提示音源文件 21 个（16 中文 + 5 通用音效），编译时由 `EMBED_FILES` 嵌入 `xiaozhi.bin` |
-| `images/` | 面包板实拍照片 |
+| `images/` | 面包板实拍（一代）+ 成品装盒实拍（二代，`enclosure-01.jpg`） |
 
 ## 三个必动开关
 
