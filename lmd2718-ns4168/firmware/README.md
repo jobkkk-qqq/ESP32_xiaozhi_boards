@@ -43,4 +43,4 @@ esptool --chip esp32s3 --port /dev/ttyACM0 --baud 460800 write-flash \
 
 - 音频模块供电脚（丝印 VCC）接 **3V3**——官方 wiki 规定；卖家页称 5V 功率更大，依赖板载 LDO 之说，未实测前不要跟。
 - 部分批次开发板的板载 RGB 在 **GPIO38** 而不是 48：烧完灯全黑、且电源/数据灯正常亮时，改 `config.h` 重编即可。
-- 配套文档：仓库根目录 [`docs-lmd2718-ns4168-audio.md`](../../docs-lmd2718-ns4168-audio.md)（7 根接线逐根对照 + 按现象定位）。
+- 配套文档：上级目录 [`docs-lmd2718-ns4168-audio.md`](../docs-lmd2718-ns4168-audio.md)（7 根接线逐根对照 + 按现象定位）。

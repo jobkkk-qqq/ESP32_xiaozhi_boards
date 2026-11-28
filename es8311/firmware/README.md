@@ -48,4 +48,4 @@ AFE_CONFIG: Set WakeNet Model: wn9s_nihaoxiaozhi
 AfeAudioEngine: Initialized FD AFE, detector: WakeNet, feed: 512
 ```
 
-详细的接线、编译步骤、七个坑见 [`../docs/06-esp32-xiaozhi-firmware.md`](../docs/06-esp32-xiaozhi-firmware.md)。
+详细的接线、编译步骤、七个坑见 [`../docs-xiaozhi-es8311-build.md`](../docs-xiaozhi-es8311-build.md)。

@@ -60,7 +60,7 @@ xiaozhi 的基类留了路：`Board::GetDisplay()` 默认返回静态 `NoDisplay
 - BOOT 键短按：启动阶段进配网，运行中开/打断对话；
 - 文件头部必须 `#include "application.h"`，否则编译报 `'Application' has not been declared`。
 
-还要在工程里注册板型，一处补丁两个 hunk、共 7 行，见 [`board/patches/0001-register-n16r8-audio-board.patch`](../board/patches/0001-register-n16r8-audio-board.patch)：`main/Kconfig.projbuild` 加 `config BOARD_TYPE_N16R8_AUDIO`；`main/CMakeLists.txt` 加 `elseif(CONFIG_BOARD_TYPE_N16R8_AUDIO)` 分支设 `BOARD_DIR "n16r8-audio"`。
+还要在工程里注册板型，一处补丁两个 hunk、共 7 行，见 [`board/patches/0001-register-n16r8-audio-board.patch`](board/patches/0001-register-n16r8-audio-board.patch)：`main/Kconfig.projbuild` 加 `config BOARD_TYPE_N16R8_AUDIO`；`main/CMakeLists.txt` 加 `elseif(CONFIG_BOARD_TYPE_N16R8_AUDIO)` 分支设 `BOARD_DIR "n16r8-audio"`。
 
 字体两行在无屏板型下用不到，但其它分支都设了，保持结构一致、避免空变量引入意外。
 
@@ -139,7 +139,7 @@ idf.py build
 
 另一条硬约束是采样率：`Es8311AudioCodec` 构造函数里有 `assert(input_sample_rate_ == output_sample_rate_)`——ES8311 单端口全双工，收发必须同速率。实测可行取值 **24000 / 24000**（工程里几个 ES8311 板型都是这个值），xiaozhi 内部再重采样到 16 kHz 送识别。写成 16000/24000 会在启动瞬间断言失败、无限重启。
 
-完整配置见 [`board/sdkconfig.board`](../board/sdkconfig.board)。
+完整配置见 [`board/sdkconfig.board`](board/sdkconfig.board)。
 
 ## 七、烧录
 
@@ -169,7 +169,7 @@ esptool --chip esp32s3 --port /dev/ttyACM0 --baud 460800 write-flash \
 
 实测：`xiaozhi.bin` 里 `OggS` 魔数出现 **86 次**，`generated_assets.bin` 里 **0 次**。assets 分区只装字体、`index.json`、`srmodels.bin`。
 
-提示音源文件（16 个中文 + 5 个通用音效）在 [`assets/`](../assets/)，只为让这套固件的构成可查、可重建。
+提示音源文件（16 个中文 + 5 个通用音效）在 [`assets/`](assets/)，只为让这套固件的构成可查、可重建。
 
 ## 八、验证
 
