@@ -5,7 +5,7 @@
 #include "application.h"
 #include "button.h"
 #include "codecs/no_audio_codec.h"
-#include "led/single_led.h"
+#include "led/circular_strip.h"
 #include "mcp_server.h"
 #include "audio_player.h"
 #include "config.h"
@@ -20,6 +20,51 @@ class Lmd2718Ns4168Board : public WifiBoard {
 private:
     Button boot_button_;
     AudioPlayer player_;
+
+    // 状态灯亮度档（0-255）。「最低」取 8：上游默认 32；低于 5 时 WS2812 低码距下粉色会失真
+    static constexpr uint8_t LED_BRIGHT = 8;
+    static constexpr uint8_t LED_LOW = 1;
+    static constexpr int LED_BLINK_MS = 400;  // 慢闪：400ms 翻转 ≈ 0.8s 一个亮灭周期
+
+    // 自定义状态灯（覆写上游固定映射）：
+    //   说话/通知/升级/激活 = 绿慢闪；聆听/录音测试 = 粉慢闪；待机 = 熄灭
+    //   配网 = 蓝闪 500ms、启动 = 蓝快闪、连接中 = 蓝常亮（保留上游蓝色语义）
+    // 注意：FadeOut 在 CircularStrip 里是 private，待机熄灭用 SetAllColor 黑替代
+    class LmdLedStrip : public CircularStrip {
+    public:
+        using CircularStrip::CircularStrip;
+        void OnStateChanged() override {
+            auto state = Application::GetInstance().GetDeviceState();
+            const StripColor pink = {LED_BRIGHT, uint8_t(LED_BRIGHT * 3 / 10), uint8_t(LED_BRIGHT * 5 / 10)};
+            const StripColor blue = {LED_LOW, LED_LOW, LED_BRIGHT};
+            switch (state) {
+                case kDeviceStateSpeaking:
+                case kDeviceStateNotifying:
+                case kDeviceStateUpgrading:
+                case kDeviceStateActivating:
+                    Blink({0, LED_BRIGHT, 0}, LED_BLINK_MS);   // 绿慢闪
+                    break;
+                case kDeviceStateListening:
+                case kDeviceStateAudioTesting:
+                    Blink(pink, LED_BLINK_MS);                 // 粉慢闪
+                    break;
+                case kDeviceStateIdle:
+                    SetAllColor({0, 0, 0});                    // 待机熄灭
+                    break;
+                case kDeviceStateWifiConfiguring:
+                    Blink(blue, 500);
+                    break;
+                case kDeviceStateStarting:
+                    Blink(blue, 200);
+                    break;
+                case kDeviceStateConnecting:
+                    SetAllColor(blue);
+                    break;
+                default:
+                    break;
+            }
+        }
+    };
 
     void InitializeButtons() {
         // 短按：开始/打断对话；启动阶段短按：进入配网
@@ -85,8 +130,14 @@ public:
     // 无屏、无摄像头：沿用基类返回的 NoDisplay / nullptr
 
     virtual Led* GetLed() override {
-        // 板载 WS2812 彩虹灯，小智 S3 开发板标准接法在 GPIO48
-        static SingleLed led(BUILTIN_LED_GPIO);
+        // 板载 WS2812 单颗，GPIO48（部分板是 GPIO38，不亮则换脚重编）
+        // 上游固定映射是「说话=绿常亮、聆听=红常亮」，基类默认返回 NoLed（所以原厂彩虹灯从不亮）
+        static LmdLedStrip led(BUILTIN_LED_GPIO, 1);
+        static bool brightness_set = false;
+        if (!brightness_set) {
+            led.SetBrightness(LED_BRIGHT, LED_LOW);
+            brightness_set = true;
+        }
         return &led;
     }
 };
